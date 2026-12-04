@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "Paper Badge (论文专属彩色徽章)",
+  "version": "1.0.2",
+  "description": "在每篇论文标题前显示独有的彩色文字徽章，不污染原生标签，自动云同步。",
+  "author": "Custom",
+  "applications": {
+    "zotero": {
+      "id": "paper-badge@local.dev",
+      "update_url": "https://example.invalid/paper-badge/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "11.*"
+    }
+  }
+}
