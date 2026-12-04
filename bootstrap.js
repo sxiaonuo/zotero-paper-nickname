@@ -46,7 +46,7 @@ var PaperBadge = {
 
     const lines = extra.split(/\r?\n/);
     for (const line of lines) {
-      const m = line.match(/^\s*Badge\s*[:：]\s*(.+?)\s*$/i);
+      const m = line.match(/^\s*(?:Nickname|Badge)\s*[:：]\s*(.+?)\s*$/i);
       if (m) {
         const raw = m[1].trim();
         if (!raw) return null;
@@ -66,13 +66,13 @@ var PaperBadge = {
   },
 
   /**
-   * Write or remove the Badge line in item's Extra field.
+   * Write or remove the Nickname line in item's Extra field (also cleans legacy Badge: lines).
    */
   async setBadge(item, text, color) {
     if (!item || typeof item.getField !== "function") return;
     const extra = item.getField("extra") || "";
     const lines = extra ? extra.split(/\r?\n/) : [];
-    const filtered = lines.filter((l) => !/^\s*Badge\s*[:：]/i.test(l));
+    const filtered = lines.filter((l) => !/^\s*(?:Nickname|Badge)\s*[:：]/i.test(l));
 
     const cleanText = (text || "").trim();
     if (cleanText) {
@@ -81,8 +81,8 @@ var PaperBadge = {
           ? color.trim()
           : "";
       const badgeLine = cleanColor
-        ? `Badge: ${cleanText} | ${cleanColor}`
-        : `Badge: ${cleanText}`;
+        ? `Nickname: ${cleanText} | ${cleanColor}`
+        : `Nickname: ${cleanText}`;
       filtered.unshift(badgeLine);
     }
 
@@ -457,7 +457,7 @@ var PaperBadge = {
 
     const item = doc.createXULElement("menuitem");
     item.id = "paper-badge-menuitem";
-    item.setAttribute("label", "设置论文徽章 (Paper Badge)...");
+    item.setAttribute("label", "设置论文绰号标记 (Paper Nickname)...");
     item.addEventListener("command", () => {
       this.openBadgeModal(window);
     });
@@ -528,27 +528,27 @@ var PaperBadge = {
       "div",
       "pb-title",
       selected.length > 1
-        ? `设置论文徽章（已选 ${selected.length} 篇）`
-        : "设置论文徽章 (Paper Badge)"
+        ? `设置论文专属彩色绰号标记（已选 ${selected.length} 篇）`
+        : "设置论文专属彩色绰号标记"
     );
     modal.appendChild(heading);
 
     // Row 1: Badge text input
     const row1 = el("div", "pb-row");
-    row1.appendChild(el("label", "pb-label", "徽章词语（建议 2~6 字）"));
+    row1.appendChild(el("label", "pb-label", "论文绰号（建议 2~6 字）"));
     const textInput = el("input", "pb-input");
     textInput.type = "text";
     textInput.placeholder = "例如：嗅觉、压感、sensor code、蒲公英";
     textInput.value = existing ? existing.text : "";
     row1.appendChild(textInput);
     row1.appendChild(
-      el("div", "pb-hint", "存储在条目的 Extra 字段（Badge: ...），不污染原生标签，支持云同步。")
+      el("div", "pb-hint", "存储在条目的 Extra 字段（Nickname: ...），不污染原生标签，支持云同步。")
     );
     modal.appendChild(row1);
 
     // Row 2: Color swatches
     const row2 = el("div", "pb-row");
-    row2.appendChild(el("label", "pb-label", "徽章颜色"));
+    row2.appendChild(el("label", "pb-label", "标记颜色"));
     const swatches = el("div", "pb-swatches");
 
     const autoBtn = el("button", "pb-auto-btn", "自动");
@@ -601,7 +601,7 @@ var PaperBadge = {
 
     // Row 4: Action buttons
     const actions = el("div", "pb-actions");
-    const clearBtn = el("button", "pb-btn pb-btn-danger", "清除徽章");
+    const clearBtn = el("button", "pb-btn pb-btn-danger", "清除绰号");
     clearBtn.type = "button";
 
     const actionsRight = el("div", "pb-actions-right");

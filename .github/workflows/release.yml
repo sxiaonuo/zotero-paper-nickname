@@ -1,0 +1,53 @@
+name: Release XPI
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build XPI and update.json
+        run: |
+          mkdir -p dist
+          zip -r dist/zotero-paper-nickname.xpi manifest.json bootstrap.js
+          VERSION=$(node -p "require('./manifest.json').version")
+          ID=$(node -p "require('./manifest.json').applications.zotero.id")
+          MIN_VER=$(node -p "require('./manifest.json').applications.zotero.strict_min_version")
+          MAX_VER=$(node -p "require('./manifest.json').applications.zotero.strict_max_version")
+          cat <<EOF > dist/update.json
+          {
+            "addons": {
+              "${ID}": {
+                "updates": [
+                  {
+                    "version": "${VERSION}",
+                    "update_link": "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/zotero-paper-nickname.xpi",
+                    "applications": {
+                      "zotero": {
+                        "strict_min_version": "${MIN_VER}",
+                        "strict_max_version": "${MAX_VER}"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+          EOF
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/zotero-paper-nickname.xpi
+            dist/update.json
+          generate_release_notes: true

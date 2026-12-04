@@ -1,13 +1,14 @@
 {
   "manifest_version": 2,
-  "name": "Paper Badge (论文专属彩色徽章)",
-  "version": "1.0.2",
-  "description": "在每篇论文标题前显示独有的彩色文字徽章，不污染原生标签，自动云同步。",
-  "author": "Custom",
+  "name": "Paper Nickname (论文专属彩色绰号标记)",
+  "version": "1.0.0",
+  "description": "给每篇论文起一个独一无二的专属彩色绰号标记，直接显示在标题最前方，不污染原生标签，支持云同步。Give each paper a unique colored nickname badge before its title.",
+  "author": "QinXuNuo",
+  "homepage_url": "https://github.com/QinXuNuo/zotero-paper-nickname",
   "applications": {
     "zotero": {
-      "id": "paper-badge@local.dev",
-      "update_url": "https://example.invalid/paper-badge/updates.json",
+      "id": "zotero-paper-nickname@qinxunuo.github.io",
+      "update_url": "https://github.com/QinXuNuo/zotero-paper-nickname/releases/latest/download/update.json",
       "strict_min_version": "7.0",
       "strict_max_version": "11.*"
     }
