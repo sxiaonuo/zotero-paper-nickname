@@ -33,7 +33,7 @@
 
 ## 安装方式 / Installation
 
-1. 前往 [Releases](https://github.com/QinXuNuo/zotero-paper-nickname/releases/latest) 下载最新的 `zotero-paper-nickname.xpi`；
+1. 前往 [Releases](https://github.com/sxiaonuo/zotero-paper-nickname/releases/latest) 下载最新的 `zotero-paper-nickname.xpi`；
 2. 打开 Zotero → **工具（Tools）→ 插件（Plugins）**；
 3. 点击右上角齿轮图标 ⚙ → **Install Add-on From File...（从文件安装插件）**；
 4. 选择下载的 `.xpi` 文件即可立即生效。

@@ -22,7 +22,7 @@ $updateObj = @{
       updates = @(
         @{
           version = $version
-          update_link = "https://github.com/QinXuNuo/zotero-paper-nickname/releases/download/v$version/zotero-paper-nickname.xpi"
+          update_link = "https://github.com/sxiaonuo/zotero-paper-nickname/releases/download/v$version/zotero-paper-nickname.xpi"
           applications = @{
             zotero = @{
               strict_min_version = $minVer
