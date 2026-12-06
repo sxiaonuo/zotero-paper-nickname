@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Paper Nickname (论文专属彩色绰号标记)",
-  "version": "1.0.3",
-  "description": "给每篇论文起一个独一无二的专属彩色绰号标记，直接显示在标题最前方，不污染原生标签，支持云同步。Give each paper a unique colored nickname badge before its title.",
+  "version": "1.0.4",
+  "description": "给每篇论文起专属彩色绰号标记，显示在标题前、不污染原生标签。用法：右键论文即可看到设置选项。| Unique colored nickname badge before each paper title. Right-click a paper to set.",
   "author": "sxiaonuo",
   "homepage_url": "https://github.com/sxiaonuo/zotero-paper-nickname",
   "applications": {

@@ -1,6 +1,6 @@
-/* global Zotero */
+/* global Zotero, APP_SHUTDOWN */
 
-var PaperBadge = {
+var PaperNickname = {
   id: null,
   version: null,
   rootURI: null,
@@ -28,7 +28,7 @@ var PaperBadge = {
   },
 
   /**
-   * Parse "Badge: text" or "Badge: text | #rrggbb" from item's Extra field.
+   * Parse "Nickname: text" / "Badge: text" (with optional "| #rrggbb") from item's Extra field.
    * Returns { text, color, isAutoColor } or null.
    */
   parseBadge(item) {
@@ -115,9 +115,9 @@ var PaperBadge = {
 
   createBadgeElement(doc, badge) {
     const pill = doc.createElement("span");
-    pill.className = "paper-badge-pill";
+    pill.className = "paper-nickname-pill";
     pill.textContent = badge.text;
-    pill.title = `Paper Badge: ${badge.text}`;
+    pill.title = `Paper Nickname: ${badge.text}`;
     pill.style.backgroundColor = badge.color;
     pill.style.color = this.getContrastColor(badge.color);
     return pill;
@@ -125,11 +125,12 @@ var PaperBadge = {
 
   injectStyles(window) {
     const doc = window.document;
-    if (doc.getElementById("paper-badge-style")) return;
+    const old = doc.getElementById("paper-nickname-style");
+    if (old) old.remove();
     const style = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
-    style.id = "paper-badge-style";
+    style.id = "paper-nickname-style";
     style.textContent = `
-      .paper-badge-pill {
+      .paper-nickname-pill {
         display: inline-flex;
         align-items: center;
         flex-shrink: 0;
@@ -149,7 +150,7 @@ var PaperBadge = {
         box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
       }
 
-      #paper-badge-backdrop {
+      #paper-nickname-backdrop {
         position: fixed;
         inset: 0;
         z-index: 999999;
@@ -160,7 +161,7 @@ var PaperBadge = {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
       }
 
-      #paper-badge-modal {
+      #paper-nickname-modal {
         width: 390px;
         background: var(--material-background, #ffffff);
         color: var(--fill-primary, #1f2937);
@@ -172,28 +173,28 @@ var PaperBadge = {
         font-size: 13px;
       }
 
-      #paper-badge-modal * {
+      #paper-nickname-modal * {
         box-sizing: border-box;
       }
 
-      #paper-badge-modal .pb-title {
+      #paper-nickname-modal .pn-title {
         font-size: 14px;
         font-weight: 700;
         margin: 0 0 14px;
       }
 
-      #paper-badge-modal .pb-row {
+      #paper-nickname-modal .pn-row {
         margin-bottom: 14px;
       }
 
-      #paper-badge-modal .pb-label {
+      #paper-nickname-modal .pn-label {
         display: block;
         font-weight: 600;
         font-size: 12px;
         margin-bottom: 6px;
       }
 
-      #paper-badge-modal .pb-input {
+      #paper-nickname-modal .pn-input {
         width: 100%;
         padding: 7px 10px;
         border: 1px solid #cbd5e1;
@@ -204,25 +205,25 @@ var PaperBadge = {
         outline: none;
       }
 
-      #paper-badge-modal .pb-input:focus {
+      #paper-nickname-modal .pn-input:focus {
         border-color: #2563eb;
         box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
       }
 
-      #paper-badge-modal .pb-hint {
+      #paper-nickname-modal .pn-hint {
         font-size: 11px;
         opacity: 0.65;
         margin-top: 4px;
       }
 
-      #paper-badge-modal .pb-swatches {
+      #paper-nickname-modal .pn-swatches {
         display: flex;
         flex-wrap: wrap;
         gap: 7px;
         align-items: center;
       }
 
-      #paper-badge-modal .pb-swatch {
+      #paper-nickname-modal .pn-swatch {
         width: 22px;
         height: 22px;
         border-radius: 5px;
@@ -231,16 +232,16 @@ var PaperBadge = {
         transition: transform 0.1s;
       }
 
-      #paper-badge-modal .pb-swatch:hover {
+      #paper-nickname-modal .pn-swatch:hover {
         transform: scale(1.1);
       }
 
-      #paper-badge-modal .pb-swatch.active {
+      #paper-nickname-modal .pn-swatch.active {
         border-color: currentColor;
         box-shadow: 0 0 0 2px #ffffff inset;
       }
 
-      #paper-badge-modal .pb-auto-btn {
+      #paper-nickname-modal .pn-auto-btn {
         padding: 2px 8px;
         height: 22px;
         border-radius: 5px;
@@ -251,13 +252,13 @@ var PaperBadge = {
         cursor: pointer;
       }
 
-      #paper-badge-modal .pb-auto-btn.active {
+      #paper-nickname-modal .pn-auto-btn.active {
         border-color: #2563eb;
         color: #2563eb;
         font-weight: 600;
       }
 
-      #paper-badge-modal .pb-color-picker {
+      #paper-nickname-modal .pn-color-picker {
         width: 24px;
         height: 24px;
         padding: 0;
@@ -266,7 +267,7 @@ var PaperBadge = {
         cursor: pointer;
       }
 
-      #paper-badge-modal .pb-preview {
+      #paper-nickname-modal .pn-preview {
         display: flex;
         align-items: center;
         padding: 8px 10px;
@@ -277,26 +278,26 @@ var PaperBadge = {
         white-space: nowrap;
       }
 
-      #paper-badge-modal .pb-preview-title {
+      #paper-nickname-modal .pn-preview-title {
         font-size: 12px;
         opacity: 0.78;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      #paper-badge-modal .pb-actions {
+      #paper-nickname-modal .pn-actions {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-top: 16px;
       }
 
-      #paper-badge-modal .pb-actions-right {
+      #paper-nickname-modal .pn-actions-right {
         display: flex;
         gap: 8px;
       }
 
-      #paper-badge-modal .pb-btn {
+      #paper-nickname-modal .pn-btn {
         padding: 6px 14px;
         border-radius: 6px;
         font-size: 12px;
@@ -305,32 +306,32 @@ var PaperBadge = {
         border: 1px solid transparent;
       }
 
-      #paper-badge-modal .pb-btn-primary {
+      #paper-nickname-modal .pn-btn-primary {
         background: #2563eb;
         color: #ffffff;
       }
 
-      #paper-badge-modal .pb-btn-primary:hover {
+      #paper-nickname-modal .pn-btn-primary:hover {
         background: #1d4ed8;
       }
 
-      #paper-badge-modal .pb-btn-secondary {
+      #paper-nickname-modal .pn-btn-secondary {
         background: transparent;
         color: inherit;
         border-color: rgba(128, 128, 128, 0.4);
       }
 
-      #paper-badge-modal .pb-btn-secondary:hover {
+      #paper-nickname-modal .pn-btn-secondary:hover {
         background: rgba(128, 128, 128, 0.12);
       }
 
-      #paper-badge-modal .pb-btn-danger {
+      #paper-nickname-modal .pn-btn-danger {
         background: transparent;
         color: #dc2626;
         border-color: rgba(220, 38, 38, 0.45);
       }
 
-      #paper-badge-modal .pb-btn-danger:hover {
+      #paper-nickname-modal .pn-btn-danger:hover {
         background: rgba(220, 38, 38, 0.1);
       }
     `;
@@ -339,7 +340,10 @@ var PaperBadge = {
 
   patchItemTree(window) {
     const state = this.patchedWindows.get(window) || {};
-    if (state.patched) return;
+    if (state.patched) {
+      this.refreshTree(window);
+      return;
+    }
 
     const self = this;
 
@@ -442,8 +446,13 @@ var PaperBadge = {
       if (typeof itemsView.invalidateRowCache === "function") {
         itemsView.invalidateRowCache(itemIDs || true);
       }
-      if (itemsView.tree && typeof itemsView.tree.invalidate === "function") {
-        itemsView.tree.invalidate();
+      if (itemsView.tree) {
+        if (typeof itemsView.tree.invalidate === "function") {
+          itemsView.tree.invalidate();
+        }
+        if (typeof itemsView.tree.render === "function") {
+          itemsView.tree.render();
+        }
       }
     } catch (e) {
       Zotero.logError(e);
@@ -453,16 +462,24 @@ var PaperBadge = {
   addContextMenu(window) {
     const doc = window.document;
     const menu = doc.getElementById("zotero-itemmenu");
-    if (!menu || doc.getElementById("paper-badge-menuitem")) return;
+    if (!menu) return;
+
+    const existing = doc.getElementById("paper-nickname-menuitem");
+    if (existing) existing.remove();
 
     const item = doc.createXULElement("menuitem");
-    item.id = "paper-badge-menuitem";
+    item.id = "paper-nickname-menuitem";
     item.setAttribute("label", "设置论文绰号标记 (Paper Nickname)...");
     item.addEventListener("command", () => {
       this.openBadgeModal(window);
     });
 
     menu.appendChild(item);
+
+    const state = this.patchedWindows.get(window) || {};
+    if (state.onPopupShowing) {
+      menu.removeEventListener("popupshowing", state.onPopupShowing);
+    }
 
     const onPopupShowing = () => {
       const selected = window.ZoteroPane ? window.ZoteroPane.getSelectedItems() : [];
@@ -471,7 +488,6 @@ var PaperBadge = {
     };
     menu.addEventListener("popupshowing", onPopupShowing);
 
-    const state = this.patchedWindows.get(window) || {};
     state.onPopupShowing = onPopupShowing;
     this.patchedWindows.set(window, state);
   },
@@ -479,24 +495,21 @@ var PaperBadge = {
   removeContextMenu(window) {
     const doc = window.document;
     const menu = doc.getElementById("zotero-itemmenu");
-    const item = doc.getElementById("paper-badge-menuitem");
+    const item = doc.getElementById("paper-nickname-menuitem");
     const state = this.patchedWindows.get(window);
     if (menu && state && state.onPopupShowing) {
       menu.removeEventListener("popupshowing", state.onPopupShowing);
     }
     if (item) item.remove();
-    const backdrop = doc.getElementById("paper-badge-backdrop");
+    const backdrop = doc.getElementById("paper-nickname-backdrop");
     if (backdrop) backdrop.remove();
-    const style = doc.getElementById("paper-badge-style");
+    const style = doc.getElementById("paper-nickname-style");
     if (style) style.remove();
   },
 
-  /**
-   * Non-blocking in-window HTML overlay modal (never freezes Zotero).
-   */
   openBadgeModal(window) {
     const doc = window.document;
-    const old = doc.getElementById("paper-badge-backdrop");
+    const old = doc.getElementById("paper-nickname-backdrop");
     if (old) old.remove();
 
     const selected = window.ZoteroPane
@@ -519,46 +532,46 @@ var PaperBadge = {
     };
 
     const backdrop = el("div");
-    backdrop.id = "paper-badge-backdrop";
+    backdrop.id = "paper-nickname-backdrop";
 
     const modal = el("div");
-    modal.id = "paper-badge-modal";
+    modal.id = "paper-nickname-modal";
 
     const heading = el(
       "div",
-      "pb-title",
+      "pn-title",
       selected.length > 1
         ? `设置论文专属彩色绰号标记（已选 ${selected.length} 篇）`
         : "设置论文专属彩色绰号标记"
     );
     modal.appendChild(heading);
 
-    // Row 1: Badge text input
-    const row1 = el("div", "pb-row");
-    row1.appendChild(el("label", "pb-label", "论文绰号（建议 2~6 字）"));
-    const textInput = el("input", "pb-input");
+    // Row 1: Nickname text input
+    const row1 = el("div", "pn-row");
+    row1.appendChild(el("label", "pn-label", "论文绰号（建议 2~6 字）"));
+    const textInput = el("input", "pn-input");
     textInput.type = "text";
     textInput.placeholder = "例如：嗅觉、压感、sensor code、蒲公英";
     textInput.value = existing ? existing.text : "";
     row1.appendChild(textInput);
     row1.appendChild(
-      el("div", "pb-hint", "存储在条目的 Extra 字段（Nickname: ...），不污染原生标签，支持云同步。")
+      el("div", "pn-hint", "存储在条目的 Extra 字段（Nickname: ...），不污染原生标签，支持云同步。")
     );
     modal.appendChild(row1);
 
     // Row 2: Color swatches
-    const row2 = el("div", "pb-row");
-    row2.appendChild(el("label", "pb-label", "标记颜色"));
-    const swatches = el("div", "pb-swatches");
+    const row2 = el("div", "pn-row");
+    row2.appendChild(el("label", "pn-label", "标记颜色"));
+    const swatches = el("div", "pn-swatches");
 
-    const autoBtn = el("button", "pb-auto-btn", "自动");
+    const autoBtn = el("button", "pn-auto-btn", "自动");
     autoBtn.type = "button";
     autoBtn.title = "根据词语自动配色";
     swatches.appendChild(autoBtn);
 
     const swatchEls = [];
     for (const hex of this.PALETTE) {
-      const sw = el("div", "pb-swatch");
+      const sw = el("div", "pn-swatch");
       sw.style.backgroundColor = hex;
       sw.title = hex;
       sw.addEventListener("click", () => {
@@ -570,7 +583,7 @@ var PaperBadge = {
       swatchEls.push({ sw, hex });
     }
 
-    const colorPicker = el("input", "pb-color-picker");
+    const colorPicker = el("input", "pn-color-picker");
     colorPicker.type = "color";
     colorPicker.title = "自定义颜色";
     colorPicker.value = selectedColor || "#2563eb";
@@ -589,25 +602,25 @@ var PaperBadge = {
     modal.appendChild(row2);
 
     // Row 3: Live preview
-    const row3 = el("div", "pb-row");
-    row3.appendChild(el("label", "pb-label", "标题前预览效果"));
-    const previewBox = el("div", "pb-preview");
-    const previewPill = el("span", "paper-badge-pill");
-    const previewTitle = el("span", "pb-preview-title", sampleTitle);
+    const row3 = el("div", "pn-row");
+    row3.appendChild(el("label", "pn-label", "标题前预览效果"));
+    const previewBox = el("div", "pn-preview");
+    const previewPill = el("span", "paper-nickname-pill");
+    const previewTitle = el("span", "pn-preview-title", sampleTitle);
     previewBox.appendChild(previewPill);
     previewBox.appendChild(previewTitle);
     row3.appendChild(previewBox);
     modal.appendChild(row3);
 
     // Row 4: Action buttons
-    const actions = el("div", "pb-actions");
-    const clearBtn = el("button", "pb-btn pb-btn-danger", "清除绰号");
+    const actions = el("div", "pn-actions");
+    const clearBtn = el("button", "pn-btn pn-btn-danger", "清除绰号");
     clearBtn.type = "button";
 
-    const actionsRight = el("div", "pb-actions-right");
-    const cancelBtn = el("button", "pb-btn pb-btn-secondary", "取消");
+    const actionsRight = el("div", "pn-actions-right");
+    const cancelBtn = el("button", "pn-btn pn-btn-secondary", "取消");
     cancelBtn.type = "button";
-    const saveBtn = el("button", "pb-btn pb-btn-primary", "保存");
+    const saveBtn = el("button", "pn-btn pn-btn-primary", "保存");
     saveBtn.type = "button";
 
     actionsRight.appendChild(cancelBtn);
@@ -684,6 +697,21 @@ var PaperBadge = {
     }, 0);
   },
 
+  attachToWindow(window) {
+    if (!window || window.closed) return;
+    if (window.document && window.document.readyState !== "complete") {
+      window.addEventListener(
+        "load",
+        () => {
+          this.onMainWindowLoad(window);
+        },
+        { once: true }
+      );
+      return;
+    }
+    this.onMainWindowLoad(window);
+  },
+
   onMainWindowLoad(window) {
     this.injectStyles(window);
     this.patchItemTree(window);
@@ -698,24 +726,32 @@ var PaperBadge = {
 
 function install() {}
 
-function startup({ id, version, rootURI }) {
-  PaperBadge.init({ id, version, rootURI });
+async function startup({ id, version, resourceURI, rootURI }) {
+  await Zotero.initializationPromise;
+  PaperNickname.init({
+    id,
+    version,
+    rootURI: rootURI || (resourceURI && resourceURI.spec),
+  });
   for (const win of Zotero.getMainWindows()) {
-    PaperBadge.onMainWindowLoad(win);
+    PaperNickname.attachToWindow(win);
   }
 }
 
 function onMainWindowLoad({ window }) {
-  PaperBadge.onMainWindowLoad(window);
+  PaperNickname.attachToWindow(window);
 }
 
 function onMainWindowUnload({ window }) {
-  PaperBadge.onMainWindowUnload(window);
+  PaperNickname.onMainWindowUnload(window);
 }
 
-function shutdown() {
+function shutdown(data, reason) {
+  if (typeof APP_SHUTDOWN !== "undefined" && reason === APP_SHUTDOWN) {
+    return;
+  }
   for (const win of Zotero.getMainWindows()) {
-    PaperBadge.onMainWindowUnload(win);
+    PaperNickname.onMainWindowUnload(win);
   }
 }
 
